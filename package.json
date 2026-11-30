@@ -5,7 +5,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "concurrently": "^9.2.4"
+    "concurrently": "^9.2.5"
   },
   "scripts": {
     "setup": "./scripts/setup.sh",
