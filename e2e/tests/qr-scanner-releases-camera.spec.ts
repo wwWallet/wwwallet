@@ -105,11 +105,14 @@ test('a failed camera permission check shows its message and the popup can be cl
 	await expect(page.locator('#close-qr-code-scanner-perm')).toBeHidden();
 });
 
-test('one valid scan sends one redirect even when navigation is slow', async ({ page, context }) => {
+// Let Playwright intercept the redirect before the service worker serves the app shell.
+const redirectTest = test.extend({ serviceWorkers: 'block' });
+
+redirectTest('one valid scan sends one redirect even when navigation is slow', async ({ page, context }) => {
 	await signUpNewWallet(page, context);
 	await mockCameraWithQrCode(page, 'openid-credential-offer://?credential_offer_uri=https://example.com/offer?token=abc');
 	let redirects = 0;
-	await page.route('**/cb?**', async route => {
+	await page.route(url => url.searchParams.get('wwwallet_camera_was_used') === 'true', async route => {
 		redirects++;
 		expect(route.request().url()).toContain('offer?token=abc&wwwallet_camera_was_used=true');
 		await new Promise(resolve => setTimeout(resolve, 1500));
