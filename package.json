@@ -13,7 +13,7 @@
     "install": "WALLET_COMMON_SOURCE=default ./scripts/install-all.sh",
     "install:local": "WALLET_COMMON_SOURCE=local ./scripts/install-all.sh",
     "start": "./scripts/run-all.sh",
-    "start:preview": "FRONTEND_CMD=\"npm --prefix wallet-frontend run build -- --mode development && npm --prefix wallet-frontend run preview\" ./scripts/run-all.sh",
+    "start:preview": "FRONTEND_CMD=\"yarn --cwd wallet-frontend run build -- --mode development && yarn --cwd wallet-frontend run preview\" ./scripts/run-all.sh",
     "build:prod": "./scripts/build.sh",
     "init-db": "yarn migrate && node ./scripts/init-db.js && yarn migrate-verifier && yarn migrate-vct-registry",
     "down": "docker compose down",
