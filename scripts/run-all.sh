@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -eo pipefail
 
 docker compose up -d wallet-db
 docker compose up -d kv-store
@@ -52,13 +52,21 @@ while true; do
 done
 
 FRONTEND_CMD="${FRONTEND_CMD:-yarn --cwd wallet-frontend run dev}"
+SERVICE_NAMES="wallet-frontend,wallet-backend-server,wallet-issuer,wallet-verifier,vct-registry,wallet-as"
+
+# Preserve colors when the output is piped through the log formatter.
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR+x} && -z ${FORCE_COLOR+x} ]]; then
+  export FORCE_COLOR=1
+fi
 
 yarn concurrently \
-    --names "wallet-frontend,wallet-backend-server,wallet-issuer,wallet-verifier,vct-registry,wallet-as" \
-    --prefix-colors "blueBright,greenBright,yellowBright,magentaBright,cyanBright,blue" \
-    "$FRONTEND_CMD" \
-    "yarn --cwd wallet-backend-server run dev" \
-    "yarn --cwd wallet-issuer run dev" \
-    "yarn --cwd wallet-verifier run dev" \
-    "yarn --cwd vct-registry run dev" \
-    "yarn --cwd wallet-as run dev"
+  --names "$SERVICE_NAMES" \
+  --prefix '[{name}]' --pad-prefix \
+  --prefix-colors "blueBright,greenBright,yellowBright,magentaBright,cyanBright,blue" \
+  "$FRONTEND_CMD" \
+  "yarn --cwd wallet-backend-server run dev" \
+  "yarn --cwd wallet-issuer run dev" \
+  "yarn --cwd wallet-verifier run dev" \
+  "yarn --cwd vct-registry run dev" \
+  "yarn --cwd wallet-as run dev" |
+  node scripts/align-dev-logs.js "$SERVICE_NAMES"
